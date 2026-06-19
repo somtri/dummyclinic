@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Service {
+  id                String   @id
+  name              String
+  category          String
+  description       String
+  durationMinutes   Int      @map("duration_minutes")
+  startingPriceCents Int?    @map("starting_price_cents")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  providerServices ProviderService[]
+  slots            AvailabilitySlot[]
+  appointments     Appointment[]
+
+  @@map("services")
+}
+
+model Provider {
+  id         String   @id
+  name       String
+  specialty  String
+  bio        String
+  rating     Decimal
+  location   String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  providerServices ProviderService[]
+  slots            AvailabilitySlot[]
+  appointments     Appointment[]
+
+  @@map("providers")
+}
+
+model ProviderService {
+  id         String @id
+  providerId String @map("provider_id")
+  serviceId  String @map("service_id")
+
+  provider Provider @relation(fields: [providerId], references: [id])
+  service  Service  @relation(fields: [serviceId], references: [id])
+
+  @@map("provider_services")
+}
+
+model AvailabilitySlot {
+  id        String   @id
+  providerId String  @map("provider_id")
+  serviceId String   @map("service_id")
+  startTime DateTime @map("start_time")
+  endTime   DateTime @map("end_time")
+  status    String
+  seedBatch String?  @map("seed_batch")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  provider     Provider      @relation(fields: [providerId], references: [id])
+  service      Service       @relation(fields: [serviceId], references: [id])
+  appointments Appointment[]
+
+  @@map("availability_slots")
+}
+
+model Appointment {
+  id         String   @id
+  slotId     String   @map("slot_id")
+  serviceId  String   @map("service_id")
+  providerId String   @map("provider_id")
+  name       String
+  email      String
+  phone      String
+  reason     String
+  status     String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @map("updated_at")
+
+  slot     AvailabilitySlot @relation(fields: [slotId], references: [id])
+  service  Service          @relation(fields: [serviceId], references: [id])
+  provider Provider         @relation(fields: [providerId], references: [id])
+
+  @@map("appointments")
+}
+
+model AuditEvent {
+  id         String   @id
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("audit_events")
+}
