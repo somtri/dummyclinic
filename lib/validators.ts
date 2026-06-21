@@ -13,9 +13,11 @@ export const rescheduleSchema = z.object({ newSlotId: z.string().min(1) });
 
 export const verifySchema = z.object({
   taskId: z.string(),
-  expect: z.object({
-    service: z.string().optional(),
-    afterTime: z.string().optional(),
-    status: z.string().optional()
-  })
+  expect: z
+    .object({
+      service: z.string().optional(),
+      afterTime: z.string().optional(),
+      status: z.string().optional()
+    })
+    .optional()
 });

@@ -1,4 +1,4 @@
-import { getStore } from "@/lib/store";
+import { listAvailability } from "@/lib/backend";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -6,9 +6,6 @@ export async function GET(request: NextRequest) {
   const serviceId = p.get("serviceId");
   const providerId = p.get("providerId");
   const afterTime = p.get("afterTime");
-  let rows = getStore().slots.filter((s) => s.status === "available");
-  if (serviceId) rows = rows.filter((s) => s.serviceId === serviceId);
-  if (providerId) rows = rows.filter((s) => s.providerId === providerId);
-  if (afterTime) rows = rows.filter((s) => s.startTime.slice(11, 16) >= afterTime);
+  const rows = await listAvailability({ serviceId, providerId, afterTime });
   return NextResponse.json({ slots: rows });
 }

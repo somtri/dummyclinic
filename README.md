@@ -1,5 +1,29 @@
 # DummyClinic
 
+## Commands
+
+```bash
+# Install
+pnpm install
+
+# Development
+pnpm dev
+
+# Build
+pnpm build
+
+# Tests
+pnpm test              # unit tests
+pnpm test:contract     # contract tests
+pnpm test:integration  # integration tests (requires TEST_DATABASE_URL)
+
+# Database
+pnpm db:migrate   # apply schema
+pnpm db:seed      # seed fixture data
+pnpm db:reset     # reset mutable state
+pnpm db:check     # verify connectivity
+```
+
 A realistic fake clinic appointment booking website for testing search, booking, rescheduling, and cancellation workflows.
 
 ## Demo
@@ -21,7 +45,7 @@ DummyClinic is a normal human-facing appointment site for web-agent benchmarking
 
 ## Architecture
 
-Next.js App Router with API route handlers. Deterministic seeded slots and in-memory benchmark state for quick setup.
+Next.js App Router with API route handlers. APIs persist to PostgreSQL when `DATABASE_URL` is configured, with deterministic in-memory fallback for local quick setup.
 
 ## Tech Stack
 

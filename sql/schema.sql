@@ -57,3 +57,6 @@ create table if not exists audit_events (
   metadata jsonb,
   created_at timestamptz not null default now()
 );
+
+alter table appointments add column if not exists benchmark_session_id text not null default 'default';
+create index if not exists appointments_session_idx on appointments(benchmark_session_id);
